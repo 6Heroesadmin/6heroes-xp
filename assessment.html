@@ -6,7 +6,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <title>6Heroes Assessment</title>
-<!-- Build: 2026-11-25 Assessment V2.0 / TieBank V1.1 / v1.6 Herkunft -->
+<!-- Build: 2026-11-30 Assessment V2.0 / TieBank V1.1 / v1.7 Herkunft auch aus utm_source, ref, source -->
 <link rel="stylesheet" href="/fonts.css">
 <style>
 :root{--bg:#F7F5F0;--navy:#20293A;--gold:#F2B705;--muted:#6B7280;--line:#E5E1D8;--card:#FFFFFF;--err:#B42318}
@@ -271,7 +271,7 @@ var S = load() || {id:uuid(), answers:{}, tb:{}, step:'intro', started:new Date(
 /* Herkunft: Kennung aus dem Link (?q=...), nur Kleinbuchstaben, Ziffern, Bindestrich, max. 40 Zeichen. Kein Cookie. */
 (function(){
   try {
-    var q = (new URLSearchParams(location.search)).get('q') || '';
+    var up = new URLSearchParams(location.search); var q = up.get('q') || up.get('utm_source') || up.get('ref') || up.get('source') || '';
     q = q.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40);
     if (q && !S.herkunft) { S.herkunft = q; save(); }
   } catch(e){}
