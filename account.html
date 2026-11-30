@@ -70,7 +70,7 @@ details p{padding:0 18px 16px;font-size:14.5px;color:var(--ink)}
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast"></div>
 <script>
-// Build: 2026-11-24 Account v1.2 (Tarif und Laufzeit)
+// Build: 2026-11-26 Account v1.3 (Hinweis Kontolöschung: Zugang endet sofort, keine Erstattung)
 var LADEN_URL='https://hook.eu1.make.com/of52cgp12ejzxiyqy6othv7yv3huq4g9';
 var AKTION_URL='https://hook.eu1.make.com/ue9m1kpl3xefyxuqsjpnqj7p6fhce8q1';
 var LOAD_TOKEN='20569c7734eae0c5da881e2d0221959e';
@@ -264,7 +264,7 @@ var S={
   var exp='mailto:'+DATENSCHUTZ_MAIL+'?subject='+encodeURIComponent('Datenexport 6Heroes')+'&body='+encodeURIComponent('Hallo,\n\nbitte schickt mir alle meine Daten aus 6Heroes.\n\nE-Mail-Adresse meines Accounts: '+D.email+'\n\nDanke');
   return back('uebersicht','Account')+'<h2>Meine Daten</h2>'
    +'<div class="label">Daten exportieren</div><div class="card"><p>Du bekommst alle deine Daten als Datei per E-Mail: Profil, Heldentaten, Rückblicke und was dein Coach sich gemerkt hat. Das dauert in der Regel wenige Tage.</p><div class="btns" style="margin-top:4px"><a class="btn sec" href="'+exp+'" target="_top">Export anfordern</a></div><p class="note">Öffnet eine vorbereitete E-Mail an '+DATENSCHUTZ_MAIL+'.</p></div>'
-   +'<div class="label">Account löschen</div><div class="card"><p>Löscht dein Profil und alle Einträge endgültig. Das lässt sich nicht rückgängig machen.'+(D.zugang==='abo'?' Ein laufendes Abo kündigst du vorher über "Abo kündigen oder ändern".':'')+'</p><div class="btns" style="margin-top:4px"><button class="btn warn" data-loesch="account">Account löschen</button></div><p class="note">Du bekommst eine E-Mail zur Bestätigung.</p></div>';
+   +'<div class="label">Account löschen</div><div class="card"><p>Löscht dein Profil und alle Einträge endgültig. Das lässt sich nicht rückgängig machen.</p><p style="margin-top:8px"><b>Dein Zugang endet sofort mit der Löschung.</b> Hast du für die laufende Zeit schon bezahlt, verfällt sie ohne Erstattung.'+(D.zugang==='abo'?' Ein Abo, das noch nicht gekündigt ist, kündigst du bitte vorher. Solange es läuft, können wir deinen Account nicht löschen.':'')+'</p><div class="btns" style="margin-top:4px">'+(D.zugang==='abo'&&D.abo_url?'<button class="btn sec" data-go="kuendigen">Abo kündigen oder ändern</button>':'')+'<button class="btn warn" data-loesch="account">Account löschen</button></div><p class="note">Du bekommst eine E-Mail zur Bestätigung.</p></div>';
  },
  hilfe:function(){
   return back('uebersicht','Account')+'<h2>Hilfe und Kontakt</h2>'
