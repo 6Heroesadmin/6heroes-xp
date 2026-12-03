@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>6Heroes – E-Mails bestätigen</title>
-<!-- Build: 2026-11-12 Double-Opt-in v1.2 Fehlerfall -->
+<!-- Build: 2026-12-03 Double-Opt-in v1.3 (Button Konto anlegen, wenn noch nicht registriert) -->
 <link rel="stylesheet" href="/fonts.css">
 <style>
 :root{--bg:#F7F5F0;--navy:#20293A;--gold:#F2B705;--muted:#6B7280;--line:#E5E1D8;--err:#B42318}
@@ -32,6 +32,7 @@ p{line-height:1.55;margin:0 0 12px}
 <script>
 var WEBHOOK_URL = 'https://hook.eu1.make.com/oummo6kdeml9yptx91loyjyiehbp1k8n';
 var APP_URL = 'https://app.6heroes.de';
+var JOIN_URL = 'https://app.6heroes.de/join/?invitationToken=';
 var OPTIN_TEXT = 'Ja, ich möchte motivierende E-Mails und Erfolgs-Benachrichtigungen von 6Heroes erhalten. Abbestellen jederzeit möglich.';
 (function(){
   var card = document.getElementById('card');
@@ -56,8 +57,16 @@ var OPTIN_TEXT = 'Ja, ich möchte motivierende E-Mails und Erfolgs-Benachrichtig
       .then(function(r){ return r.text().then(function(t){ return {ok:r.ok, body:t}; }); })
       .then(function(r){
         if (!r.ok) throw new Error();
-        var status = ''; try { status = JSON.parse(r.body).status; } catch(e){ status = r.body.trim(); }
-        if (status === 'ok') return show('Bestätigt', 'Danke, das hat geklappt.', 'Du bekommst ab jetzt motivierende E-Mails und Erfolgs-Benachrichtigungen. Abmelden kannst du dich jederzeit im Account oder über den Link in jeder E-Mail.', '<a class="btn" href="' + APP_URL + '">Zur App</a>');
+        var d = {}; try { d = JSON.parse(r.body) || {}; } catch(e){ d = {status: r.body.trim()}; }
+        var status = d.status || '';
+        if (status === 'ok'){
+          /* Noch nicht registriert: direkt zur Registrierung statt zum Login */
+          var einl = String(d.einladung || '');
+          if (d.registriert === 'nein' && /^[A-Za-z0-9-]{16,64}$/.test(einl)){
+            return show('Bestätigt', 'Danke, das hat geklappt.', 'Du bekommst ab jetzt motivierende E-Mails und Erfolgs-Benachrichtigungen. Abmelden kannst du dich jederzeit im Account oder über den Link in jeder E-Mail.</p><p>Jetzt fehlt nur noch dein Konto: Leg es an, dann kannst du den 6Hero Coach testen und dein Basisprofil ansehen.', '<a class="btn" href="' + JOIN_URL + encodeURIComponent(einl) + '">Jetzt Konto anlegen</a>');
+          }
+          return show('Bestätigt', 'Danke, das hat geklappt.', 'Du bekommst ab jetzt motivierende E-Mails und Erfolgs-Benachrichtigungen. Abmelden kannst du dich jederzeit im Account oder über den Link in jeder E-Mail.', '<a class="btn" href="' + APP_URL + '">Zur App</a>');
+        }
         if (status !== 'unbekannt'){ b.disabled = false; document.getElementById('err').textContent = 'Die Bestätigung konnte gerade nicht verarbeitet werden. Bitte versuche es in ein paar Minuten noch einmal.'; return; }
         show('Schon erledigt', 'Dieser Link ist nicht mehr gültig.', 'Entweder hast du schon bestätigt, oder der Link ist abgelaufen. Du kannst die E-Mails jederzeit im Account aktivieren.', '<a class="btn" href="' + APP_URL + '">Zur App</a>');
       })
