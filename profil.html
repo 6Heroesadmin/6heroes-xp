@@ -56,11 +56,11 @@ h1{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:clamp(
 var __FRAME_ID__=(new URLSearchParams(location.search)).get('frame')||'';
 const PROFILE_FN='/.netlify/functions/profile';
 const APP='https://app.6heroes.de';
-const UPGRADE_URL='https://6heroes.de/preise/';
+const UPGRADE_URL='https://6heroes.de/preise/?von=app';
 /* Preisseite mit E-Mail und Namen im Fragment (#): geht an keinen Server und in keinen Referer; preise.html entfernt es sofort und füllt damit nur die Ablefy-Bezahlseite vor. */
 function upgradeLink(){const h=new URLSearchParams();const q=new URLSearchParams(location.search);const e=(q.get('email')||'').trim(),v=(q.get('name')||'').trim(),n=(q.get('nachname')||'').trim();if(e)h.set('email',e);if(v)h.set('vorname',v);if(n)h.set('nachname',n);const s=h.toString();return s?UPGRADE_URL+'#'+s:UPGRADE_URL;}
 
-/* Build: 2026-11-23 Mein Profil v1.3 (k = Seiten_Schluessel an profile.js; Preise-Link /preise/) */
+/* Build: 2026-12-03 Mein Profil v1.4 (Preise-Link mit ?von=app: Preisseite zeigt Konto-Hinweis) */
 /* Vollständiges Profil: profilFrei (Abo oder Einmalkauf), sonst Fallback auf isPaid */
 const voll=d=>(d.profilFrei!==undefined&&d.profilFrei!==null)?!!d.profilFrei:!!d.isPaid;
 const LINKS={basis:APP+'/basisheld',zweit:APP+'/zweitheld',kombi:APP+'/kombihelden',stress:APP+'/stresshelden',account:APP+'/account'};
