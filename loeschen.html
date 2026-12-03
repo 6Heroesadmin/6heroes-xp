@@ -26,10 +26,11 @@ h1{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:30px;l
 <body>
 <div class="wrap"><div class="logo">6Heroes</div><div id="app"><p class="sub">Einen Moment …</p></div></div>
 <script>
-// Build: 2026-11-26 Loeschen v1.1 (automatische Kontolöschung, Abo-Sperre, Hinweis keine Erstattung)
+// Build: 2026-12-03 Loeschen v1.2 (automatische Kontolöschung, Abo-Sperre, Hinweis keine Erstattung; nach Kontolöschung Button Zur Startseite)
 var WEBHOOK_URL='https://hook.eu1.make.com/ep0vu5xsjv3dn9zfg5836vzhf2b95mxc';
 var LOAD_TOKEN='20569c7734eae0c5da881e2d0221959e';
 var APP_URL='https://app.6heroes.de/mein-bereich';
+var START_URL='https://6heroes.de/';
 var CODE=(new URLSearchParams(location.search).get('c')||'').trim().toLowerCase();
 var TEXTE={
   reset:{titel:'Gedächtnis zurücksetzen',was:'Gelöscht wird, was dein Coach sich aus deinen Rückblicken gemerkt hat: Wochenrückblicke und Langzeitprofil. Deine Heldentaten, Rückblicke und Erfolge bleiben.',fertig:'Dein Gedächtnis wurde zurückgesetzt. Dein Coach beginnt mit dem nächsten Rückblick neu.'},
@@ -68,7 +69,8 @@ async function start(){
     var e; try{e=await rufe('bestaetigen');}catch(x){fehler();return;}
     if(e&&e.ok&&e.erledigt==='abo_laeuft'){aboLaeuft(d.abo_url);return;}
     if(!e||!e.ok){ungueltig();return;}
-    app.innerHTML='<h1>Erledigt</h1><p class="sub">'+esc(t.fertig)+'</p><div class="btns"><a class="btn gold" href="'+APP_URL+'">Zur App</a></div>';
+    var ziel=d.art==='account'?'<a class="btn gold" href="'+START_URL+'">Zur Startseite</a>':'<a class="btn gold" href="'+APP_URL+'">Zur App</a>';
+    app.innerHTML='<h1>Erledigt</h1><p class="sub">'+esc(t.fertig)+'</p><div class="btns">'+ziel+'</div>';
   });
 }
 start();
