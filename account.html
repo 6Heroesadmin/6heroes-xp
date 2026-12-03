@@ -70,12 +70,12 @@ details p{padding:0 18px 16px;font-size:14.5px;color:var(--ink)}
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast"></div>
 <script>
-// Build: 2026-11-26 Account v1.3 (Hinweis Kontolöschung: Zugang endet sofort, keine Erstattung)
+// Build: 2026-12-03 Account v1.4 (Löschanforderung nur einmal; offene Anforderung sichtbar; Preise-Link mit ?von=app)
 var LADEN_URL='https://hook.eu1.make.com/of52cgp12ejzxiyqy6othv7yv3huq4g9';
 var AKTION_URL='https://hook.eu1.make.com/ue9m1kpl3xefyxuqsjpnqj7p6fhce8q1';
 var LOAD_TOKEN='20569c7734eae0c5da881e2d0221959e';
 var MB_URL='https://app.6heroes.de/mein-profil';
-var PREIS_URL='https://6heroes.de/preise/';
+var PREIS_URL='https://6heroes.de/preise/?von=app';
 var DATENSCHUTZ_MAIL='datenschutz@6heroes.de';
 var SUPPORT_MAIL='';
 var LEGAL=[['AGB','https://6heroes.de/agb/'],['Datenschutz','https://6heroes.de/datenschutz/'],['Impressum','https://6heroes.de/impressum/'],['Widerrufsbelehrung','https://6heroes.de/widerruf/']];
@@ -85,7 +85,7 @@ var __FRAME_ID__=Q.get('frame')||'';
 var EMAIL=(Q.get('email')||'').trim().toLowerCase();
 var KEY=(Q.get('k')||'').trim();
 var DEMO=Q.get('demo')||'';
-var D=null, CUR='uebersicht', GRUND='', LOESCH_ART='';
+var D=null, CUR='uebersicht', GRUND='', LOESCH_ART='', LOESCH_LAEUFT=false;
 var MONATE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 
 var esc=function(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};
@@ -201,6 +201,14 @@ function menu(){
 }
 var GRUENDE=[['zu_teuer','Zu teuer'],['keine_zeit','Keine Zeit'],['nicht_geholfen','Hat mir nicht geholfen'],['pause','Ich mache eine Pause'],['anderer','Anderer Grund']];
 var LOESCH_TXT={reset:'Gedächtnis zurücksetzen',alles:'Alles löschen',account:'Account löschen'};
+/* Offene Löschanforderung: Hinweis und zweiter Knopf "E-Mail erneut senden" statt erneutem Hauptknopf */
+function loeschKnopf(art,klasse,text){
+  if(D.loesch_offen===art) return '<button class="btn sec" data-loesch="'+art+'">E-Mail erneut senden</button>';
+  return '<button class="btn '+klasse+'" data-loesch="'+art+'">'+text+'</button>';
+}
+function loeschHinweis(art){
+  return D.loesch_offen===art?'<p class="note" style="color:#8A5A00">Die E-Mail zur Bestätigung ist schon unterwegs. Der Link gilt 24 Stunden. Sieh auch im Spam-Ordner nach.</p>':'';
+}
 var FAQ=[
  ['Wie funktioniert der Coach?','Du beschreibst eine Situation aus deinem Alltag. Dein Coach hilft dir, sie aus Sicht deiner Helden zu betrachten, und schlägt dir eine kleine Heldentat vor. Danach erzählst du im Rückblick, wie es gelaufen ist. Daraus entstehen dein Verlauf, deine Erfolge und, wenn du zustimmst, dein Langzeitprofil.'],
  ['Wie entsteht mein Heldenprofil?','Dein Profil entsteht aus dem Assessment am Anfang. Es zeigt, welche Helden deine Stärken prägen (Basis- und Zweitheld) und welche unter Druck in den Vordergrund treten (Stresshelden).'],
@@ -251,8 +259,8 @@ var S={
   var off=D.loesch_offen?'<div class="card gelb" style="margin-top:12px"><p>Wir haben dir eine E-Mail geschickt: <b>'+esc(LOESCH_TXT[D.loesch_offen]||'')+'</b>. Bestätige sie dort, der Link gilt 24 Stunden.</p></div>':'';
   return back('uebersicht','Account')+'<h2>Gedächtnis und Datenschutz</h2>'
    +'<p class="sub">Dein Coach merkt sich Wichtiges aus deinen Rückblicken, um dich besser zu begleiten. Zuletzt zurückgesetzt: '+(D.reset_am?tag(D.reset_am):'nie')+'.</p>'+off
-   +'<div class="label">Gedächtnis zurücksetzen</div><div class="card"><p>Löscht, was dein Coach sich gemerkt hat: Wochenrückblicke und Langzeitprofil. Deine Heldentaten, Rückblicke und Erfolge bleiben.</p><div class="btns" style="margin-top:4px"><button class="btn sec" data-loesch="reset">Gedächtnis zurücksetzen</button></div></div>'
-   +'<div class="label">Alles löschen</div><div class="card"><p>Löscht zusätzlich alle Heldentaten und Rückblicke. Verlauf und Erfolge beginnen danach von vorn. Dein Profil und dein Abo bleiben.</p><div class="btns" style="margin-top:4px"><button class="btn warn" data-loesch="alles">Alles löschen</button></div></div>'
+   +'<div class="label">Gedächtnis zurücksetzen</div><div class="card"><p>Löscht, was dein Coach sich gemerkt hat: Wochenrückblicke und Langzeitprofil. Deine Heldentaten, Rückblicke und Erfolge bleiben.</p><div class="btns" style="margin-top:4px">'+loeschKnopf('reset','sec','Gedächtnis zurücksetzen')+'</div>'+loeschHinweis('reset')+'</div>'
+   +'<div class="label">Alles löschen</div><div class="card"><p>Löscht zusätzlich alle Heldentaten und Rückblicke. Verlauf und Erfolge beginnen danach von vorn. Dein Profil und dein Abo bleiben.</p><div class="btns" style="margin-top:4px">'+loeschKnopf('alles','warn','Alles löschen')+'</div>'+loeschHinweis('alles')+'</div>'
    +'<p class="note" style="margin-top:12px">Zur Sicherheit bestätigst du jede Löschung über einen Link per E-Mail.</p>';
  },
  mail_gesendet:function(){
@@ -264,7 +272,7 @@ var S={
   var exp='mailto:'+DATENSCHUTZ_MAIL+'?subject='+encodeURIComponent('Datenexport 6Heroes')+'&body='+encodeURIComponent('Hallo,\n\nbitte schickt mir alle meine Daten aus 6Heroes.\n\nE-Mail-Adresse meines Accounts: '+D.email+'\n\nDanke');
   return back('uebersicht','Account')+'<h2>Meine Daten</h2>'
    +'<div class="label">Daten exportieren</div><div class="card"><p>Du bekommst alle deine Daten als Datei per E-Mail: Profil, Heldentaten, Rückblicke und was dein Coach sich gemerkt hat. Das dauert in der Regel wenige Tage.</p><div class="btns" style="margin-top:4px"><a class="btn sec" href="'+exp+'" target="_top">Export anfordern</a></div><p class="note">Öffnet eine vorbereitete E-Mail an '+DATENSCHUTZ_MAIL+'.</p></div>'
-   +'<div class="label">Account löschen</div><div class="card"><p>Löscht dein Profil und alle Einträge endgültig. Das lässt sich nicht rückgängig machen.</p><p style="margin-top:8px"><b>Dein Zugang endet sofort mit der Löschung.</b> Hast du für die laufende Zeit schon bezahlt, verfällt sie ohne Erstattung.'+(D.zugang==='abo'?' Ein Abo, das noch nicht gekündigt ist, kündigst du bitte vorher. Solange es läuft, können wir deinen Account nicht löschen.':'')+'</p><div class="btns" style="margin-top:4px">'+(D.zugang==='abo'&&D.abo_url?'<button class="btn sec" data-go="kuendigen">Abo kündigen oder ändern</button>':'')+'<button class="btn warn" data-loesch="account">Account löschen</button></div><p class="note">Du bekommst eine E-Mail zur Bestätigung.</p></div>';
+   +'<div class="label">Account löschen</div><div class="card"><p>Löscht dein Profil und alle Einträge endgültig. Das lässt sich nicht rückgängig machen.</p><p style="margin-top:8px"><b>Dein Zugang endet sofort mit der Löschung.</b> Hast du für die laufende Zeit schon bezahlt, verfällt sie ohne Erstattung.'+(D.zugang==='abo'?' Ein Abo, das noch nicht gekündigt ist, kündigst du bitte vorher. Solange es läuft, können wir deinen Account nicht löschen.':'')+'</p><div class="btns" style="margin-top:4px">'+(D.zugang==='abo'&&D.abo_url?'<button class="btn sec" data-go="kuendigen">Abo kündigen oder ändern</button>':'')+''+loeschKnopf('account','warn','Account löschen')+'</div>'+(D.loesch_offen==='account'?loeschHinweis('account'):'<p class="note">Du bekommst eine E-Mail zur Bestätigung.</p>')+'</div>';
  },
  hilfe:function(){
   return back('uebersicht','Account')+'<h2>Hilfe und Kontakt</h2>'
@@ -301,9 +309,12 @@ function binden(){
   });});
   document.querySelectorAll('[data-setze]').forEach(function(b){b.addEventListener('click',function(){schalten(b.dataset.setze,'nein',b,'einw');});});
   document.querySelectorAll('[data-loesch]').forEach(function(b){b.addEventListener('click',async function(){
-    b.disabled=true;var alt=b.textContent;b.textContent='Wird angefordert …';
-    try{await aktion({art:'loeschen',loesch_art:b.dataset.loesch});LOESCH_ART=b.dataset.loesch;D.loesch_offen=LOESCH_ART;go('mail_gesendet');}
-    catch(e){console.warn(e);b.disabled=false;b.textContent=alt;toast('Das hat nicht geklappt. Bitte versuch es noch einmal.');}
+    if(LOESCH_LAEUFT) return;   /* Doppelklick oder zweiter Knopf: nur eine Anforderung gleichzeitig */
+    LOESCH_LAEUFT=true;
+    document.querySelectorAll('[data-loesch]').forEach(function(x){x.disabled=true;});
+    var alt=b.textContent;b.textContent='Wird angefordert …';
+    try{await aktion({art:'loeschen',loesch_art:b.dataset.loesch});LOESCH_ART=b.dataset.loesch;D.loesch_offen=LOESCH_ART;LOESCH_LAEUFT=false;go('mail_gesendet');}
+    catch(e){console.warn(e);LOESCH_LAEUFT=false;document.querySelectorAll('[data-loesch]').forEach(function(x){x.disabled=false;});b.textContent=alt;toast('Das hat nicht geklappt. Bitte versuch es noch einmal.');}
   });});
 }
 async function schalten(k,wert,btn,danach){
