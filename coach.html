@@ -634,7 +634,7 @@ const ZIEL_BILANZ_WEBHOOK_URL = 'https://hook.eu1.make.com/kyvw4loq313srtkraogh7
 /* Ein fälliger Rückblick wird nur so lange angeboten, danach beginnt der Start wieder bei einem neuen Tag */
 const RUECKBLICK_VERFALL_TAGE = 3;
 const DEBUG = new URLSearchParams(window.location.search).get('debug') === '1';
-const BUILD = '2026-12-04 Coach in drei Schritten v1.16';
+const BUILD = '2026-12-04 Ohne Tagesfrage, Korrektur v1.17';
 /* Einwilligungen (V156): Coach_Zugang liefert Zugang_JSON, gespeichert wird über Account_Aktion (art einwilligungen).
    EINW_TEXTVERSION hochzählen, wenn sich der Einwilligungstext ändert (dann fragt der Coach erneut, A4).
    Auch in account_aktion_anwenden.js (TEXTVERSION) anpassen. */
@@ -1049,7 +1049,8 @@ window.addEventListener('popstate', e => {
 });
 
 function resetRun(){
-  Object.assign(state, { runId:'', kategorie:'', situation:'', coach:null, tagesfrage:'', umformuliert:false, optionen:[], impuls:null, step3:null, schritt3:null, wege:[], weg:null, heldentat:null, abschluss:null, fest:null, rueck:null, antwort:null, training:false, zielAngelegt:false, vorgabe:null, hinweis:'', wegAlt:[] });
+  Object.assign(state, { runId:'', kategorie:'', situation:'', coach:null, tagesfrage:'', umformuliert:false, optionen:[], impuls:null, step3:null, schritt3:null, wege:[], weg:null, heldentat:null, abschluss:null, fest:null, rueck:null, antwort:null, training:false, zielAngelegt:false, vorgabe:null, hinweis:'', wegAlt:[], korrektur:false });
+  $('sendBtn').textContent = 'Weiter';
   $('situation').value = '';
   $('sendBtn').disabled = true;
   $('inputArea').style.display = 'flex';
@@ -1083,7 +1084,8 @@ function startRun(kategorie){
 async function sendSituation(){
   state.situation = $('situation').value.trim();
   if (state.situation.length < 15) return;
-  state.runId = newRunId();
+  const korrektur = !!(state.korrektur && state.runId);
+  if (!korrektur) state.runId = newRunId();
 
   $('inputArea').style.display = 'none';
   const chat = $('chat');
@@ -1094,10 +1096,9 @@ async function sendSituation(){
 
   let result;
   try {
-    result = await postJson(STEP1_WEBHOOK_URL, {
-      run_id: state.runId, user_id: state.userId, typ: 'Durchlauf',
-      kategorie: state.kategorie, situation: state.situation
-    });
+    const body = { run_id: state.runId, user_id: state.userId, typ: 'Durchlauf', kategorie: state.kategorie, situation: state.situation };
+    if (korrektur) body.aktion = 'neu_formulieren';
+    result = await postJson(STEP1_WEBHOOK_URL, body);
   } catch(e){ result = { ok:false, data:null }; }
   typing.remove();
 
@@ -1112,6 +1113,15 @@ async function sendSituation(){
     return;
   }
   state.coach = d;
+  if (korrektur){
+    // Neue Antwort und neue Aussagen im selben Durchlauf
+    state.korrektur = false;
+    state.optionen = [];
+    state.umformuliert = false;
+    $('sendBtn').textContent = 'Weiter';
+    const k = KATEGORIEN[state.kategorie] || KATEGORIEN.Eigenes;
+    $('step1Hint').textContent = k.hilfe;
+  }
   zugangVeraltet = true;   // Durchlauf_Abrechnung hat gerade abgerechnet
 
   if (d.krise === true){
@@ -1174,32 +1184,33 @@ function goStep2(){
   go('step2');
 }
 
-/* Kopf von Schritt 2: Coach-Antwort und Tagesfrage. "Anders formulieren" ist ein Link, kein eigener Schritt. */
+/* Kopf von Schritt 2: nur die Antwort des Coachs. Die Tagesfrage bleibt im Hintergrund (Abrechnung, Heldentat), wird aber nicht angezeigt
+   (Entscheidung 04.12.2026). "Stimmt nicht ganz?" öffnet die Eingabe mit dem bisherigen Text; neu gesendet wird im selben Durchlauf. */
 function renderStep2Kopf(){
   const d = state.coach || {};
   const kopf = $('step2Kopf');
   kopf.innerHTML = '';
   if (d.coach_antwort) kopf.appendChild(coachBubble(d.coach_antwort));
-  const q = el('div', 'dayq');
-  q.appendChild(el('span', 'lbl', 'DEINE FRAGE FÜR HEUTE'));
-  q.appendChild(el('span', 'txt', state.tagesfrage));
-  kopf.appendChild(q);
-  const edit = el('button', 'linkbtn', 'Anders formulieren');
+  const edit = el('button', 'linkbtn', 'Stimmt nicht ganz? Ergänzen');
   edit.type = 'button';
   edit.style.alignSelf = 'flex-end';
-  edit.addEventListener('click', () => {
-    if ($('opts').classList.contains('locked')) return;
-    const ta = el('textarea');
-    ta.id = 'tfEdit';
-    ta.value = state.tagesfrage;
-    ta.maxLength = 300;
-    ta.setAttribute('aria-label', 'Deine Frage für heute');
-    q.querySelector('.txt').replaceWith(ta);
-    edit.remove();
-    ta.focus();
-  });
+  edit.addEventListener('click', korrekturOeffnen);
   kopf.appendChild(edit);
 }
+/* Zurück zur Eingabe von Schritt 1, Text bleibt stehen, Senden läuft im selben Durchlauf (Coach_Schritt1, aktion neu_formulieren) */
+function korrekturOeffnen(){
+  if (busy > 0 || $('opts').classList.contains('locked')) return;
+  state.korrektur = true;
+  $('chat').hidden = true; $('chat').innerHTML = '';
+  $('step1Actions').hidden = true; $('step1Actions').innerHTML = '';
+  $('inputArea').style.display = 'flex';
+  $('step1Hint').textContent = 'Ergänze oder korrigiere, was nicht ganz stimmt. Dein Coach antwortet dann neu.';
+  $('sendBtn').textContent = 'Neu senden';
+  $('sendBtn').disabled = $('situation').value.trim().length < 15;
+  history.back();
+  setTimeout(() => $('situation').focus({ preventScroll:true }), 300);
+}
+
 /* Übernimmt eine umformulierte Tagesfrage, bevor die Wahl gesendet wird */
 function tagesfrageUebernehmen(){
   const ta = $('tfEdit');
