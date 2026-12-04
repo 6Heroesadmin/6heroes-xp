@@ -294,6 +294,7 @@
           <button class="chip" data-kat="Druck">Druck</button>
           <button class="chip" data-kat="Eigenes">Etwas Eigenes</button>
         </div>
+        <p class="hint" id="guthabenHint" hidden></p>
         <p class="msg err" id="startMsg" hidden></p>
         <div id="zielHinweis" hidden style="display:flex;flex-direction:column;gap:6px;padding:14px 16px;background:var(--white);border:1px solid var(--line);border-radius:14px"></div>
         <button class="btn2" id="zielEntry" hidden>Ein längerfristiges Ziel formulieren</button>
@@ -625,7 +626,7 @@ const ZIEL_BILANZ_WEBHOOK_URL = 'https://hook.eu1.make.com/kyvw4loq313srtkraogh7
 /* Ein fälliger Rückblick wird nur so lange angeboten, danach beginnt der Start wieder bei einem neuen Tag */
 const RUECKBLICK_VERFALL_TAGE = 3;
 const DEBUG = new URLSearchParams(window.location.search).get('debug') === '1';
-const BUILD = '2026-12-03 Sperrscreen Ex-Abo v1.13';
+const BUILD = '2026-12-04 Guthaben-Anzeige v1.14';
 /* Einwilligungen (V156): Coach_Zugang liefert Zugang_JSON, gespeichert wird über Account_Aktion (art einwilligungen).
    EINW_TEXTVERSION hochzählen, wenn sich der Einwilligungstext ändert (dann fragt der Coach erneut, A4).
    Auch in account_aktion_anwenden.js (TEXTVERSION) anpassen. */
@@ -1103,6 +1104,7 @@ async function sendSituation(){
     return;
   }
   state.coach = d;
+  zugangVeraltet = true;   // Durchlauf_Abrechnung hat gerade abgerechnet
 
   if (d.krise === true){
     $('crisisText').textContent = d.coach_antwort;
@@ -3157,6 +3159,10 @@ function showStart(){
   startZiel = false;
   renderStart();
   show('start');
+  if (zugangVeraltet && ZUGANG_WEBHOOK_URL && state.userId){
+    zugangVeraltet = false;
+    pruefeZugang().then(z => { if (z !== 'unbekannt') zugangStatus = z; if (document.getElementById('s-start').classList.contains('active')) renderStart(); });
+  }
   if (!zielInfo && Date.now() < zielWartetBis){
     ladeZiel().then(z => { if (z){ zielInfo = z; zielWartetBis = 0; if (document.getElementById('s-start').classList.contains('active')) renderStart(); } });
   }
@@ -3211,6 +3217,8 @@ function renderStart(){
   if (kind === 'neu' && (startOverride || !state.userId)){
     box.hidden = true;
     $('startNew').hidden = false;
+    const gh = $('guthabenHint'), gt = guthabenText();
+    gh.textContent = gt; gh.hidden = !gt;
     return;
   }
   $('startNew').hidden = true;
@@ -3340,7 +3348,8 @@ function renderStart(){
         box.appendChild(kachel('EIN ZIEL SETZEN', '', 'Woran willst du länger arbeiten?', 'Wir formulieren gemeinsam ein Ziel und üben es in kleinen Schritten.', 'Ziel formulieren', () => zielOeffnen()));
       }
     }
-    box.appendChild(kachel('EINE SITUATION BESPRECHEN', '#B3382B', 'Was beschäftigt dich gerade?', 'Ein Gespräch, eine Entscheidung, Druck oder etwas Eigenes.', 'Situation beschreiben', () => showNewStart()));
+    { const gt = guthabenText();
+      box.appendChild(kachel('EINE SITUATION BESPRECHEN', '#B3382B', 'Was beschäftigt dich gerade?', 'Ein Gespräch, eine Entscheidung, Druck oder etwas Eigenes.' + (gt ? ' ' + gt : ''), 'Situation beschreiben', () => showNewStart())); }
   } else if (kind === 'faellig'){
     box.appendChild(greet('Dein Rückblick ist dran.'));
     box.appendChild(heldCard('DEINE HELDENTAT', d.rueckblick ? (sameDay(d.rueckblick, new Date()) ? 'Rückblick war für ' + uhrzeit(d.rueckblick) + ' geplant' : 'Rückblick war geplant: ' + zeitLabel(d.rueckblick)) : ''));
@@ -3469,6 +3478,15 @@ function freiVerbraucht(){
   if (einw.guthaben > 0) return false;
   return einw.abo === 'nein' && !!(startInfo && /^(festgelegt|heute_nicht|abgeschlossen)$/.test(startInfo.status || ''));
 }
+/* Hinweis zum verbleibenden Kontingent ohne Abo: Coach-Pass-Guthaben oder freier Durchlauf. Mit Abo oder ohne Daten: leer. */
+function guthabenText(){
+  if (!einw || einw.abo !== 'nein') return '';
+  if (einw.guthaben > 0) return einw.guthaben === 1 ? 'Noch 1 Durchlauf aus deinem Coach-Pass.' : 'Noch ' + einw.guthaben + ' Durchläufe aus deinem Coach-Pass.';
+  if (einw.frei === 'ja') return 'Dein erster Durchlauf ist kostenlos.';
+  return '';
+}
+/* Nach einem angenommenen Durchlauf stimmt das Kontingent nicht mehr: beim nächsten Start einmal neu laden */
+let zugangVeraltet = false;
 const LOCK_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:8px;flex:none"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 function mitSchloss(node, text){ node.innerHTML = LOCK_SVG; node.appendChild(document.createTextNode(text)); node.style.display = 'flex'; node.style.alignItems = 'center'; node.style.justifyContent = 'center'; return node; }
 /* Preisseite mit E-Mail und Vorname im Fragment (#), damit Ablefy die Bezahlseite vorausfüllt.
@@ -3850,6 +3868,7 @@ async function startUp(){
     if (demo === 'heute_nicht') startInfo.status = 'heute_nicht';
     if (demo === 'kein_zugang') zugangStatus = 'nein';
     if (demo === 'frei_verbraucht'){ startInfo = null; einw = { ki:'ja', profil:'ja', antworten:'ja', woche:'ja', mail:'ja', push:'ja', tv:EINW_TEXTVERSION, intro:'ja', frei:'nein', abo:'nein' }; }
+    if (demo === 'guthaben'){ startInfo = null; einw = { ki:'ja', profil:'ja', antworten:'ja', woche:'ja', mail:'ja', push:'ja', tv:EINW_TEXTVERSION, intro:'ja', frei:'ja', abo:'nein', guthaben:3 }; }
     if (demo === 'ex_abo'){ startInfo = null; einw = { ki:'ja', profil:'ja', antworten:'ja', woche:'ja', mail:'ja', push:'ja', tv:EINW_TEXTVERSION, intro:'ja', frei:'nein', abo:'nein', abgelaufen:'ja' }; }
     if (demo === 'frei_laeuft'){ einw = { ki:'ja', profil:'ja', antworten:'ja', woche:'ja', mail:'ja', push:'ja', tv:EINW_TEXTVERSION, intro:'ja', frei:'nein', abo:'nein' }; }
     if (demo === 'frei_lokal'){ einw = { ki:'ja', profil:'ja', antworten:'ja', woche:'ja', mail:'ja', push:'ja', tv:EINW_TEXTVERSION, intro:'ja', frei:'ja', abo:'nein' }; }
