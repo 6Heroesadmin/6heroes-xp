@@ -145,6 +145,21 @@
   .infobox .txt{font-size:15px;line-height:1.5}
   .zitat,.karte .was,.infobox .txt{overflow-wrap:anywhere}
 
+  /* Schritt 3 (Heldentat): eine sichtbare Stufe, Hinweis aus dem Profil, einklappbare Infos */
+  .karte1{display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--white);border:1px solid var(--line);border-radius:14px}
+  .karte1 p{margin:0}
+  .pers{margin:0;padding:12px 14px;background:#F3EEDF;border-radius:12px;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+  .fold{border-top:1px solid var(--line);padding-top:4px}
+  .fold summary{display:flex;align-items:center;min-height:44px;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--muted);cursor:pointer;list-style:none}
+  .fold summary::-webkit-details-marker{display:none}
+  .fold summary::after{content:'+';margin-left:8px;font-size:16px}
+  .fold[open] summary::after{content:'\2013'}
+  .fold p{margin:0 0 10px;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+  .fbline{margin:0;padding:12px 14px;background:var(--white);border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:1.45;color:var(--muted)}
+  .fbline b{color:var(--navy)}
+  .toggle{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px;cursor:pointer}
+  .toggle input{width:22px;height:22px;margin:0;accent-color:var(--navy)}
+
   /* Schritt 5: Festlegen, Bestätigung, Heute nicht */
   .fgroup{display:flex;flex-direction:column;gap:8px}
   .flbl{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.02em}
@@ -308,7 +323,7 @@
     <div class="top">
       <div class="toprow">
         <button class="back" data-back="start" aria-label="Zurück"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <span class="stepcount">Schritt 1 von 6</span><span style="width:44px"></span>
+        <span class="stepcount">Schritt 1 von 3</span><span style="width:44px"></span>
       </div>
       <div class="progress" data-step="1"></div>
     </div>
@@ -333,12 +348,13 @@
     <div class="top">
       <div class="toprow">
         <button class="back" data-back="step1" aria-label="Zurück"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <span class="stepcount">Schritt 2 von 6</span><span style="width:44px"></span>
+        <span class="stepcount">Schritt 2 von 3</span><span style="width:44px"></span>
       </div>
       <div class="progress" data-step="2"></div>
     </div>
     <div class="body" style="gap:12px">
-      <h1 id="impulsTitle"></h1>
+      <div class="chat" id="step2Kopf"></div>
+      <h1 id="impulsTitle" style="margin-top:8px"></h1>
       <p class="hint">Wähle, was deinem ersten Impuls am nächsten kommt.</p>
       <div class="opts" id="opts"></div>
       <button class="linkbtn" id="noneBtn">Nichts davon passt genau</button>
@@ -391,19 +407,24 @@
     <div class="top">
       <div class="toprow">
         <button class="back" id="step5Back" aria-label="Zurück"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <span class="stepcount">Schritt 5 von 6</span><span style="width:44px"></span>
+        <span class="stepcount">Schritt 3 von 3</span><span style="width:44px"></span>
       </div>
-      <div class="progress" data-step="5"></div>
+      <div class="progress" data-step="3"></div>
     </div>
     <div class="body" style="gap:14px">
       <h1 id="step5Title"></h1>
       <p class="hint" id="step5Hint">Wähle, wie groß deine Heldentat heute sein soll.</p>
+      <p class="pers" id="step5Pers" hidden></p>
       <div class="stufen" id="stufen"></div>
       <div id="info5" style="display:flex;flex-direction:column;gap:10px"></div>
+      <p class="msg" id="step5Msg" hidden></p>
       <div class="spacer"></div>
       <div class="actions">
         <button class="btn" id="step5Accept">Heldentat annehmen</button>
-        <button class="btn2" id="step5Skip">Heute nicht</button>
+        <div class="zweier" id="step5Zweit">
+          <button class="btn2" id="step5Anders">Anderen Weg wählen</button>
+          <button class="btn2" id="step5Skip">Heute nicht</button>
+        </div>
       </div>
     </div>
   </section>
@@ -413,9 +434,8 @@
     <div class="top">
       <div class="toprow">
         <button class="back" id="festBack" aria-label="Zurück"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <span class="stepcount">Schritt 5 von 6</span><span style="width:44px"></span>
+        <span class="stepcount">Heldentat festlegen</span><span style="width:44px"></span>
       </div>
-      <div class="progress" data-step="5"></div>
     </div>
     <div class="body" style="gap:18px">
       <h1>Mach es verbindlich</h1>
@@ -426,23 +446,13 @@
         <textarea id="wenn" rows="3"></textarea>
         <p class="fnote">Ein fester Auslöser macht es viel wahrscheinlicher, dass du es wirklich tust.</p>
       </div>
-      <div class="fgroup" id="zeitSumGrp" hidden>
-        <span class="flbl">ERINNERUNG UND RÜCKBLICK</span>
-        <p class="fnote" id="zeitSum" style="margin:0"></p>
-        <button class="linkbtn" id="zeitAendern" type="button" style="align-self:flex-start;background:none;border:0;padding:0;font:inherit;font-weight:600;text-decoration:underline;color:inherit;cursor:pointer">Zeiten ändern</button>
-      </div>
-      <div id="zeitBox" style="display:flex;flex-direction:column;gap:18px">
       <div class="fgroup">
-        <span class="flbl">ERINNERE MICH</span>
-        <div class="tchips" id="remChips"></div>
-        <div class="zp" id="remPick" hidden></div>
+        <span class="flbl">WANN SETZT DU ES UM?</span>
+        <div class="tchips" id="wannChips"></div>
+        <div class="zp" id="wannPick" hidden></div>
+        <label class="toggle" id="eriRow"><input type="checkbox" id="eriOn" checked> Erinnere mich dann</label>
       </div>
-      <div class="fgroup">
-        <span class="flbl">RÜCKBLICK DANACH</span>
-        <div class="tchips" id="rbChips"></div>
-        <div class="zp" id="rbPick" hidden></div>
-      </div>
-      </div>
+      <p class="fbline" id="fbZeile"></p>
       <p class="msg" id="festMsg" hidden></p>
       <div class="spacer"></div>
       <div class="actions"><button class="btn" id="festGo">Festlegen</button></div>
@@ -466,9 +476,9 @@
     <div class="top">
       <div class="toprow">
         <button class="back" id="hnBack" aria-label="Zurück"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <span class="stepcount">Schritt 5 von 6</span><span style="width:44px"></span>
+        <span class="stepcount">Schritt 3 von 3</span><span style="width:44px"></span>
       </div>
-      <div class="progress" data-step="5"></div>
+      <div class="progress" data-step="3"></div>
     </div>
     <div class="body" style="gap:18px">
       <h1>Kein Problem. Was passt heute besser?</h1>
@@ -483,13 +493,12 @@
     <div class="top">
       <div class="toprow">
         <button class="back" id="rvBack" aria-label="Zurück"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <span class="stepcount">Schritt 6 von 6</span><span style="width:44px"></span>
+        <span class="stepcount">Feedback</span><span style="width:44px"></span>
       </div>
-      <div class="progress" data-step="6"></div>
     </div>
     <div class="body" style="gap:14px">
-      <div class="summary"><span class="lbl">DEINE HELDENTAT</span><span class="txt" id="rvHeld"></span></div>
-      <h1 style="font-size:24px">Kurzer Rückblick: Wie lief deine Heldentat?</h1>
+      <div class="summary"><span class="lbl">FEEDBACK ZU DEINER HELDENTAT</span><span class="txt" id="rvHeld"></span></div>
+      <h1 style="font-size:24px">Wie ist es gelaufen?</h1>
       <div class="optgrid" id="rvOpts"></div>
       <div class="coachrow" id="rvFrageRow" hidden><div class="avatar">6</div><p class="bubble-coach" id="rvFrage"></p></div>
       <div class="tchips" id="rvGruende" hidden></div>
@@ -507,9 +516,8 @@
     <div class="top">
       <div class="toprow">
         <span style="width:44px"></span>
-        <span class="stepcount">Schritt 6 von 6</span><span style="width:44px"></span>
+        <span class="stepcount">Feedback</span><span style="width:44px"></span>
       </div>
-      <div class="progress" data-step="6"></div>
     </div>
     <div class="body" style="gap:14px">
       <div class="hrow"><h1>Das nimmst du mit</h1><svg id="antRing" class="antring" viewBox="0 0 300 300" width="56" height="56" aria-hidden="true" hidden></svg></div>
@@ -626,7 +634,7 @@ const ZIEL_BILANZ_WEBHOOK_URL = 'https://hook.eu1.make.com/kyvw4loq313srtkraogh7
 /* Ein fälliger Rückblick wird nur so lange angeboten, danach beginnt der Start wieder bei einem neuen Tag */
 const RUECKBLICK_VERFALL_TAGE = 3;
 const DEBUG = new URLSearchParams(window.location.search).get('debug') === '1';
-const BUILD = '2026-12-04 Guthaben-Anzeige v1.14';
+const BUILD = '2026-12-04 Coach in drei Schritten v1.16';
 /* Einwilligungen (V156): Coach_Zugang liefert Zugang_JSON, gespeichert wird über Account_Aktion (art einwilligungen).
    EINW_TEXTVERSION hochzählen, wenn sich der Einwilligungstext ändert (dann fragt der Coach erneut, A4).
    Auch in account_aktion_anwenden.js (TEXTVERSION) anpassen. */
@@ -699,7 +707,10 @@ const state = {
   rueck: null,                // Daten für den Rückblick (runId, userId, titel, stufe, was, wennDann, vorschau)
   antwort: null,              // dreiteilige Coach-Antwort nach dem Rückblick
   zielAngelegt: false,        // Ziel wurde gerade angelegt (steuert den Abschluss-Screen)
-  training: false             // Durchlauf ist ein Trainingsschritt aus dem Ziel (kein Weg aus Schritt 4)
+  training: false,            // Durchlauf ist ein Trainingsschritt aus dem Ziel (kein Weg aus Schritt 4)
+  vorgabe: null,              // aus Coach_Schritt2: { hinweis, modus, typ, stufe, meiden } (Regel in Make, nicht in der KI)
+  hinweis: '',                // Code für den Satz im hellen Kasten der Heldentat
+  wegAlt: []                  // weitere Wege für "Anderen Weg wählen"
 };
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -860,7 +871,7 @@ function init(){
 
   document.querySelectorAll('.progress').forEach(pr => {
     const n = Number(pr.dataset.step);
-    for (let i = 1; i <= 6; i++){ const s = el('span', i <= n ? 'on' : ''); pr.appendChild(s); }
+    for (let i = 1; i <= 3; i++){ const s = el('span', i <= n ? 'on' : ''); pr.appendChild(s); }
   });
 
   if (!state.userId){
@@ -891,18 +902,15 @@ function init(){
   $('step5Skip').addEventListener('click', skipHeldentat);
   $('festBack').addEventListener('click', () => backClick('festlegen'));
   $('hnBack').addEventListener('click', () => backClick('heutenicht'));
-  $('zeitAendern').addEventListener('click', () => { fest.zeitOffen = true; zeitEinklappen(false); });
-$('festGo').addEventListener('click', sendFestlegen);
+  $('step5Anders').addEventListener('click', andererWeg);
+  $('festGo').addEventListener('click', sendFestlegen);
   $('wenn').addEventListener('input', () => { updateFestGo(); wennHoehe(); });
   // Auswahl "Andere Zeit": nur Viertelstunden, nur erlaubte Zeiten (kein Hinweistext nötig)
-  fest.remPicker = zeitPicker($('remPick'), () => aufTakt(new Date(Date.now() + 5 * 60000)), d => {
-    if (fest.remArt !== 'own') return;
-    fest.rem = d; nachErinnerung();
+  fest.wannPicker = zeitPicker($('wannPick'), () => aufTakt(new Date(Date.now() + 15 * 60000)), d => {
+    if (fest.wannArt !== 'own') return;
+    fest.wann = d; renderWann();
   });
-  fest.rbPicker = zeitPicker($('rbPick'), rueckblickMin, d => {
-    if (fest.rbArt !== 'own') return;
-    fest.rb = d; renderRbChips(); updateFestGo();
-  });
+  $('eriOn').addEventListener('change', () => { fest.eriOn = $('eriOn').checked; });
   $('bestFertig').addEventListener('click', () => backClick('start'));
   $('rvBack').addEventListener('click', () => backClick('rueckblick'));
   $('rvGo').addEventListener('click', sendRueckblick);
@@ -1041,7 +1049,7 @@ window.addEventListener('popstate', e => {
 });
 
 function resetRun(){
-  Object.assign(state, { runId:'', kategorie:'', situation:'', coach:null, tagesfrage:'', umformuliert:false, optionen:[], impuls:null, step3:null, schritt3:null, wege:[], weg:null, heldentat:null, abschluss:null, fest:null, rueck:null, antwort:null, training:false, zielAngelegt:false });
+  Object.assign(state, { runId:'', kategorie:'', situation:'', coach:null, tagesfrage:'', umformuliert:false, optionen:[], impuls:null, step3:null, schritt3:null, wege:[], weg:null, heldentat:null, abschluss:null, fest:null, rueck:null, antwort:null, training:false, zielAngelegt:false, vorgabe:null, hinweis:'', wegAlt:[] });
   $('situation').value = '';
   $('sendBtn').disabled = true;
   $('inputArea').style.display = 'flex';
@@ -1147,40 +1155,17 @@ function showStep1Error(){
 }
 
 function renderStep1(d){
+  // Coach-Antwort und Tagesfrage stehen jetzt oben in Schritt 2. Schritt 1 zeigt sie nur noch, wenn man zurückgeht.
   const chat = $('chat');
   chat.appendChild(coachBubble(d.coach_antwort));
-
   state.tagesfrage = d.tagesfrage || '';
-  const q = el('div', 'dayq');
-  q.appendChild(el('span', 'lbl', 'DEINE FRAGE FÜR HEUTE'));
-  const qt = el('span', 'txt', state.tagesfrage);
-  q.appendChild(qt);
-  chat.appendChild(q);
-
   const acts = $('step1Actions');
   acts.innerHTML = '';
-  const ok = el('button', 'btn', 'Passt so');
-  ok.addEventListener('click', () => {
-    const ta = q.querySelector('textarea');
-    if (ta){
-      const v = ta.value.trim();
-      if (v && v !== state.tagesfrage){ state.tagesfrage = v; state.umformuliert = true; }
-    }
-    goStep2();
-  });
-  const edit = el('button', 'btn2', 'Anders formulieren');
-  edit.addEventListener('click', () => {
-    const ta = el('textarea');
-    ta.value = state.tagesfrage;
-    ta.setAttribute('aria-label', 'Deine Frage für heute');
-    ta.maxLength = 300;
-    qt.replaceWith(ta);
-    ta.focus();
-    edit.remove();
-    ok.textContent = 'Frage übernehmen';
-  });
-  acts.append(ok, edit);
+  const ok = el('button', 'btn', 'Weiter');
+  ok.addEventListener('click', goStep2);
+  acts.appendChild(ok);
   acts.hidden = false;
+  goStep2();
 }
 
 /* ---------- Schritt 2 ---------- */
@@ -1189,8 +1174,43 @@ function goStep2(){
   go('step2');
 }
 
+/* Kopf von Schritt 2: Coach-Antwort und Tagesfrage. "Anders formulieren" ist ein Link, kein eigener Schritt. */
+function renderStep2Kopf(){
+  const d = state.coach || {};
+  const kopf = $('step2Kopf');
+  kopf.innerHTML = '';
+  if (d.coach_antwort) kopf.appendChild(coachBubble(d.coach_antwort));
+  const q = el('div', 'dayq');
+  q.appendChild(el('span', 'lbl', 'DEINE FRAGE FÜR HEUTE'));
+  q.appendChild(el('span', 'txt', state.tagesfrage));
+  kopf.appendChild(q);
+  const edit = el('button', 'linkbtn', 'Anders formulieren');
+  edit.type = 'button';
+  edit.style.alignSelf = 'flex-end';
+  edit.addEventListener('click', () => {
+    if ($('opts').classList.contains('locked')) return;
+    const ta = el('textarea');
+    ta.id = 'tfEdit';
+    ta.value = state.tagesfrage;
+    ta.maxLength = 300;
+    ta.setAttribute('aria-label', 'Deine Frage für heute');
+    q.querySelector('.txt').replaceWith(ta);
+    edit.remove();
+    ta.focus();
+  });
+  kopf.appendChild(edit);
+}
+/* Übernimmt eine umformulierte Tagesfrage, bevor die Wahl gesendet wird */
+function tagesfrageUebernehmen(){
+  const ta = $('tfEdit');
+  if (!ta) return;
+  const v = ta.value.trim();
+  if (v && v !== state.tagesfrage){ state.tagesfrage = v; state.umformuliert = true; }
+}
+
 function renderStep2(){
   const d = state.coach || {};
+  renderStep2Kopf();
   const aussagen = d.aussagen || {};
   $('impulsTitle').textContent = d.impuls_ueberschrift || 'Was würdest du am liebsten sofort tun?';
 
@@ -1212,12 +1232,17 @@ function renderStep2(){
   $('step2Next').disabled = true;
 }
 
+/* Wahl speichern (Coach_Schritt2, ohne KI), dann direkt die Heldentat holen (Coach_Schritt4).
+   Coach_Schritt2 liefert die Vorgabe aus Rolle im Profil, Einwilligung und Belastung: hinweis, modus, typ, stufe, meiden.
+   Antwortet ein älterer Stand von Coach_Schritt2 ohne Vorgabe, arbeitet der Coach neutral (nutzen, Stufe nach Belastung). */
 async function chooseImpuls(option, btn){
   const box = $('opts');
   if (box.classList.contains('locked')) return;
+  tagesfrageUebernehmen();
   box.classList.add('locked');
   $('step2Next').disabled = true;
   state.impuls = option;
+  state.wegAlt = [];
 
   const payload = {
     run_id: state.runId,
@@ -1231,44 +1256,133 @@ async function chooseImpuls(option, btn){
   };
 
   const msg = $('step2Msg');
-  msg.className = 'msg waiting';
-  msg.innerHTML = '<span class="typing"><i></i><i></i><i></i></span><span>Der Coach schaut sich deine Wahl an …</span>';
-  msg.hidden = false;
+  const warten = text => { msg.className = 'msg waiting'; msg.innerHTML = '<span class="typing"><i></i><i></i><i></i></span><span></span>'; msg.lastChild.textContent = text; msg.hidden = false; };
+  const fehler = text => {
+    msg.className = 'msg err';
+    msg.textContent = text;
+    msg.hidden = false;
+    box.classList.remove('locked');
+    $('step2Next').disabled = false;
+  };
+  warten('Der Coach baut deine Heldentat …');
 
   let result;
   try { result = await postJson(STEP2_WEBHOOK_URL, payload); }
   catch(e){ result = { ok:false, data:null }; }
-
   const d = result.data;
-  if (!result.ok || !d || d.error){
-    msg.className = 'msg err';
-    msg.textContent = 'Deine Wahl wurde nicht gespeichert. Tippe bitte noch einmal auf Weiter.';
-    box.classList.remove('locked');
-    $('step2Next').disabled = false;
-    return;
-  }
-  // Ohne gewählten Helden geht es direkt zur bewussten Heldenwahl (Schritt 4)
+  if (!result.ok || !d || d.error){ fehler('Deine Wahl wurde nicht gespeichert. Tippe bitte noch einmal auf Weiter.'); return; }
+
+  let weg, vorgabe;
   if (d.skip || !option){
-    msg.innerHTML = '<span class="typing"><i></i><i></i><i></i></span><span>Der Coach sucht passende Wege für dich …</span>';
-    const ok = await loadWege({ wert:'Keine', text:'' }, msg);
-    if (!ok){
-      box.classList.remove('locked');
-      $('step2Next').disabled = false;
-    }
-    return;
+    // Nichts passt: drei Wege holen (Coach_Schritt3, Typ Keine), der erste passende wird zur Heldentat, die übrigen bleiben für "Anderen Weg wählen"
+    const meiden = String(d.meiden || '').trim();
+    const wege = await wegeHolen('Keine', '');
+    if (!wege){ fehler('Die Heldentat ist gerade nicht angekommen. Tippe bitte noch einmal auf Weiter.'); return; }
+    const i = Math.max(0, wege.findIndex(w => w.held !== meiden));
+    weg = wege[i];
+    state.wegAlt = wege.filter((_, k) => k !== i);
+    vorgabe = { hinweis: meiden ? 'ergaenzt' : 'ohne', modus: weg.modus, typ: 'Keine', stufe: belastungsStufe(), meiden: meiden };
+    state.schritt3 = { wert:'Keine', text:'' };
+  } else {
+    vorgabe = {
+      hinweis: String(d.hinweis || 'ohne'),
+      modus: ['aktivieren', 'begrenzen', 'nutzen'].includes(d.modus) ? d.modus : 'nutzen',
+      typ: String(d.typ || ''),
+      stufe: STUFEN_INFO.some(x => x.name === d.stufe) ? d.stufe : belastungsStufe(),
+      meiden: String(d.meiden || '').trim()
+    };
+    weg = { position: 0, handlung: option.text, bezug: state.tagesfrage, held: option.held, modus: vorgabe.modus };
+    state.schritt3 = { wert: vorgabe.typ || 'Offen', text:'' };
   }
+  state.vorgabe = vorgabe;
+
+  const h = await heldentatHolen(weg, vorgabe.stufe);
+  if (!h){ fehler('Die Heldentat ist gerade nicht angekommen. Tippe bitte noch einmal auf Weiter.'); return; }
   msg.hidden = true;
-  if (!d.staerke || !d.uebertreibung){
-    msg.className = 'msg err';
-    msg.textContent = 'Der nächste Schritt ist nicht angekommen. Tippe bitte noch einmal auf Weiter.';
-    msg.hidden = false;
-    box.classList.remove('locked');
-    $('step2Next').disabled = false;
-    return;
+  state.weg = weg;
+  state.heldentat = h;
+  state.hinweis = vorgabe.hinweis;
+  state.anders = false;
+  sel5.stufe = stufeIndex(vorgabe.stufe);
+  renderStep5();
+  go('step5');
+}
+
+/* Stufe nur aus der Belastung (ohne Profil): hoch = Mini, niedrig = Erweitert, sonst Standard */
+function belastungsStufe(){ return STUFEN_INFO[stufeVorschlag()].name; }
+
+/* Holt drei Wege über Coach_Schritt3 (KI schritt4). Gibt die Liste oder null zurück. */
+async function wegeHolen(typ, text){
+  let result;
+  try {
+    result = await postJson(STEP3_WEBHOOK_URL, { run_id: state.runId, user_id: state.userId, schritt3_antwort: typ, schritt3_text: text || '', impuls_text: state.impuls ? state.impuls.text : '' });
+  } catch(e){ result = { ok:false, data:null }; }
+  const d = result.data;
+  const wege = d && Array.isArray(d.wege) ? d.wege.filter(w => w && (w.handlung || '').trim() && HEROES.includes(w.held)) : [];
+  if (!result.ok || !d || d.error || !wege.length) return null;
+  return wege.map((w, i) => ({
+    position: i + 1,
+    handlung: endPunkt(w.handlung),
+    bezug: stripPraefix(w.bezug).replace(/[.]+$/, ''),
+    held: w.held,
+    modus: ['aktivieren', 'begrenzen', 'nutzen'].includes((w.modus || '').trim().toLowerCase()) ? (w.modus || '').trim().toLowerCase() : 'aktivieren'
+  }));
+}
+
+/* Holt die Heldentat über Coach_Schritt4. Gibt die geprüfte Heldentat oder null zurück. */
+async function heldentatHolen(weg, stufeName){
+  const payload = {
+    run_id: state.runId,
+    user_id: state.userId,
+    weg_handlung: weg.handlung,
+    weg_bezug: weg.bezug || state.tagesfrage,
+    weg_held: weg.held,
+    weg_modus: weg.modus,
+    weg_position: weg.position || 0,
+    schritt3_text: '',
+    stufe_vorschlag: stufeName || ''
+  };
+  let result;
+  try { result = await postJson(STEP4_WEBHOOK_URL, payload); }
+  catch(e){ result = { ok:false, data:null }; }
+  return result.ok ? normalizeHeldentat(result.data) : null;
+}
+
+/* "Anderen Weg wählen": nächster Weg aus Coach_Schritt3 mit einer anderen Energie. Mit Profil-Einwilligung nie der Basisheld. */
+async function andererWeg(){
+  if (busy > 0 || state.training || !state.weg) return;
+  const msg = $('step5Msg');
+  const knoepfe = ['step5Accept', 'step5Anders', 'step5Skip'].map($);
+  const fehler = text => { msg.className = 'msg err'; msg.textContent = text; msg.hidden = false; knoepfe.forEach(b => b.disabled = false); };
+  knoepfe.forEach(b => b.disabled = true);
+  msg.className = 'msg waiting';
+  msg.innerHTML = '<span class="typing"><i></i><i></i><i></i></span><span>Der Coach sucht einen anderen Weg …</span>';
+  msg.hidden = false;
+  logHeuteNicht('anderer_weg');
+
+  const v = state.vorgabe || { hinweis:'ohne', meiden:'' };
+  const passt = w => w.held !== state.weg.held && (!v.meiden || w.held !== v.meiden);
+  if (!state.wegAlt.some(passt)){
+    const wege = await wegeHolen(v.typ || 'Offen', '');
+    if (!wege){ fehler('Das hat gerade nicht geklappt. Tippe bitte noch einmal.'); return; }
+    state.wegAlt = wege;
   }
-  state.step3 = d;
-  renderStep3(option.held, d);
-  go('step3');
+  let i = state.wegAlt.findIndex(passt);
+  if (i < 0) i = state.wegAlt.findIndex(w => w.held !== state.weg.held);
+  if (i < 0){ fehler('Gerade gibt es keinen anderen Weg. Du kannst die Stufe ändern oder es heute lassen.'); return; }
+  const weg = state.wegAlt.splice(i, 1)[0];
+  const stufe = belastungsStufe() === 'Mini' ? 'Mini' : 'Standard';
+  const h = await heldentatHolen(weg, stufe);
+  if (!h){ fehler('Das hat gerade nicht geklappt. Tippe bitte noch einmal.'); return; }
+  msg.hidden = true;
+  knoepfe.forEach(b => b.disabled = false);
+  state.weg = weg;
+  state.heldentat = h;
+  state.anders = true;
+  state.hinweis = (v.meiden || !['ohne', 'keiner', ''].includes(v.hinweis)) ? 'ergaenzt' : 'ohne';
+  sel5.stufe = stufeIndex(stufe);
+  renderStep5();
+  window.scrollTo(0, 0);
 }
 
 /* ---------- Schritt 3 ---------- */
@@ -1573,39 +1687,48 @@ function infoBox(label, text){
   return b;
 }
 
+/* Sätze im hellen Kasten der Heldentat, je nach Rolle der gewählten Energie im Profil (nur mit Profil-Einwilligung, Regel in Make).
+   Keine Heldennamen. "ohne" und "keiner": kein Kasten. */
+const HINWEIS_TEXTE = {
+  basis:   'Das liegt dir. Nutz es heute bewusst und achte auf dein Signal, damit es nicht zu viel wird.',
+  zweit:   'Das kennst du gut. Nutz es heute bewusst und achte auf dein Signal, damit es nicht zu viel wird.',
+  vertraut:'Das kennst du gut. Nutz es heute bewusst und achte auf dein Signal, damit es nicht zu viel wird.',
+  stress:  'Diese Art vorzugehen wird bei dir unter Druck oft stark. Heute bewusst dosiert: ein kleiner Schritt reicht.',
+  neu:     'Das ist für dich eher ungewohntes Terrain. Deshalb schlagen wir einen kleinen ersten Schritt vor.',
+  ergaenzt:'Ein Ansatz, der dein gewohntes Vorgehen ergänzt. Probier ihn heute bewusst aus.'
+};
+
+/* Stufenwahl oben (Mini, Standard, Erweitert), darunter nur die gewählte Stufe */
 function renderStufen(){
   const h = state.heldentat;
   const box = $('stufen');
   box.innerHTML = '';
-  h.stufen.forEach((s, i) => {
-    const row = el('div', 'stufe' + (i === sel5.stufe ? ' sel' : ''));
-    const rail = el('div', 'rail');
-    rail.appendChild(el('span', 'kreis' + (i <= sel5.stufe ? ' on' : '')));
-    rail.appendChild(el('span', 'linie' + (i < sel5.stufe ? ' on' : '')));
-
-    const karte = el('div', 'karte');
-    const kopf = el('button', 'kopf');
-    kopf.type = 'button';
-    kopf.setAttribute('aria-expanded', i === sel5.stufe ? 'true' : 'false');
-    kopf.appendChild(el('span', null, s.name));
-    kopf.appendChild(el('span', 'dauer', s.dauer));
-    kopf.addEventListener('click', () => { sel5.stufe = i; renderStufen(); });
-    karte.appendChild(kopf);
-
-    if (i === sel5.stufe){
-      const det = el('div', 'detail');
-      const sx = stufeIndex(s.name);
-      det.appendChild(el('p', 'was', s.was));
-      if (s.formulierung){
-        const z = el('p', 'zitat');
-        mitLuecken(z, s.formulierung);
-        det.appendChild(z);
-      }
-      karte.appendChild(det);
-    }
-    row.append(rail, karte);
-    box.appendChild(row);
-  });
+  box.style.gap = '12px';
+  if (h.stufen.length > 1){
+    const seg = el('div', 'seg');
+    h.stufen.forEach((s, i) => {
+      const b = el('button', 'segbtn' + (i === sel5.stufe ? ' sel' : ''));
+      b.type = 'button';
+      b.setAttribute('aria-pressed', i === sel5.stufe ? 'true' : 'false');
+      const dots = el('span', 'dots');
+      for (let k = 0; k < 3; k++) dots.appendChild(el('span', 'dot3' + (k <= stufeIndex(s.name) ? ' on' : '')));
+      b.appendChild(dots);
+      b.appendChild(el('span', null, s.name));
+      b.addEventListener('click', () => { sel5.stufe = i; renderStufen(); });
+      seg.appendChild(b);
+    });
+    box.appendChild(seg);
+  }
+  const s = h.stufen[sel5.stufe] || h.stufen[0];
+  const karte = el('div', 'karte1');
+  karte.appendChild(el('span', 'dauer', s.dauer)).style.cssText = 'font-size:13px;color:var(--muted)';
+  karte.appendChild(el('p', 'was', s.was));
+  if (s.formulierung){
+    const z = el('p', 'zitat');
+    mitLuecken(z, s.formulierung);
+    karte.appendChild(z);
+  }
+  box.appendChild(karte);
 }
 
 /* Bei Trainingsschritten gibt es keine Schritt-Zählung (Schritt 1 bis 4 wurden nicht durchlaufen) */
@@ -1618,37 +1741,37 @@ function stepChrome(screenId, ausblenden){
 
 function renderStep5(){
   stepChrome('step5', state.training);
-  const h = state.heldentat, w = state.weg;
-  $('step5Hint').textContent = state.training ? 'Das ist dein nächster Schritt zum Ziel. Bestätige ihn oder mach ihn einfacher.' : 'Wähle, wie groß deine Heldentat heute sein soll.';
+  const h = state.heldentat;
+  $('step5Hint').textContent = state.training ? 'Das ist dein nächster Schritt zum Ziel. Bestätige ihn oder mach ihn einfacher.' : (state.anders ? 'Ein anderer Weg für dieselbe Frage. Wähle, wie groß deine Heldentat heute sein soll.' : 'Wähle, wie groß deine Heldentat heute sein soll.');
   $('step5Title').textContent = h.titel;
+  $('step5Msg').hidden = true;
+  ['step5Accept', 'step5Anders', 'step5Skip'].forEach(id => { $(id).disabled = false; });
+  $('step5Anders').hidden = !!state.training;
+  $('step5Zweit').style.gridTemplateColumns = state.training ? '1fr' : '';
+
+  const ht = HINWEIS_TEXTE[state.training ? '' : state.hinweis] || '';
+  $('step5Pers').textContent = ht;
+  $('step5Pers').hidden = !ht;
 
   renderStufen();
 
-  // Hintergrund ist eingeklappt und lässt sich bei Bedarf aufklappen. Der Wenn-dann-Vorschlag steht im nächsten Schritt.
+  // Signal und Warum sind eingeklappt. Bei vertrauten Energien ist das Signal offen (es ersetzt die frühere Frage nach Stärke oder Übertreibung).
   const info = $('info5');
   info.innerHTML = '';
-  if (h.warum || h.signal){
-    const MEHR = 'Mehr dazu: Warum das wirkt und dein Signal';
-    const toggle = el('button', 'linkbtn', MEHR);
-    toggle.type = 'button';
-    toggle.setAttribute('aria-expanded', 'false');
-    const wrap = el('div');
-    wrap.style.cssText = 'display:flex;flex-direction:column;gap:10px';
-    wrap.hidden = true;
-    if (h.warum) wrap.appendChild(infoBox('WARUM DAS WIRKT', h.warum));
-    if (h.signal) wrap.appendChild(infoBox('DEIN SIGNAL', h.signal));
-    toggle.addEventListener('click', () => {
-      wrap.hidden = !wrap.hidden;
-      toggle.setAttribute('aria-expanded', String(!wrap.hidden));
-      toggle.textContent = wrap.hidden ? MEHR : 'Weniger anzeigen';
-    });
-    info.append(toggle, wrap);
-  }
+  const fold = (label, text, offen) => {
+    const d = el('details', 'fold');
+    if (offen) d.open = true;
+    d.appendChild(el('summary', null, label));
+    d.appendChild(el('p', null, text));
+    info.appendChild(d);
+  };
+  if (h.signal) fold('DEIN SIGNAL', h.signal, !state.training && /^(basis|zweit|vertraut)$/.test(state.hinweis));
+  if (h.warum) fold('WARUM DAS WIRKT', h.warum, false);
 }
 
 /* ---------- Schritt 5: Festlegen ---------- */
 const WOCHENTAGE = ['So','Mo','Di','Mi','Do','Fr','Sa'];
-const fest = { remOpts:[], rem:null, remArt:'', rbOpts:[], rb:null, rbArt:'', remPicker:null, rbPicker:null };
+const fest = { wannArt:'', wann:null, wannOpts:[], eriOn:true, wannPicker:null };
 
 function pad2(n){ return String(n).padStart(2, '0'); }
 function sameDay(a, b){ return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
@@ -1732,62 +1855,81 @@ function zeitPicker(box, getMin, onChange){
   };
 }
 
-/* Zwei Vorschläge für die Erinnerung aus der Geräte-Zeit */
-/* Erinnerungen und Rückblicke werden im 15-Minuten-Takt verschickt (Airtable-Zeitplan), deshalb liegen alle Zeiten auf :00, :15, :30 oder :45 */
+/* Erinnerungen und das Feedback werden im 15-Minuten-Takt verschickt (Airtable-Zeitplan), deshalb liegen alle Zeiten auf :00, :15, :30 oder :45 */
 const TAKT_MS = 15 * 60000;
 function aufTakt(d){ return new Date(Math.ceil(d.getTime() / TAKT_MS) * TAKT_MS); }
 
-function erinnerungOptionen(){
+/* "Wann setzt du es um?": Jetzt gleich, ein Zeitpunkt heute (wenn noch sinnvoll), Morgen 9:00, Andere Zeit */
+function wannOptionen(){
   const now = new Date();
-  const opts = [];
-  const plus1 = aufTakt(new Date(now.getTime() + 60 * 60000));
-  if (plus1.getHours() >= 7 && plus1.getHours() < 21) opts.push({ label:'In 1 Stunde', date:plus1 });
-  const abend = atTime(now, 0, 18, 0);
-  const abstandOk = !opts.length || Math.abs(abend.getTime() - opts[0].date.getTime()) >= 60 * 60000;
-  if (abend.getTime() - now.getTime() > 90 * 60000 && abstandOk) opts.push({ label:'Heute, 18:00', date:abend });
-  opts.push({ label:'Morgen, 8:30', date:atTime(now, 1, 8, 30) });
-  opts.push({ label:'Morgen, 12:00', date:atTime(now, 1, 12, 0) });
-  return opts.slice(0, 2);
-}
-
-/* Rückblick: zwei Vorschläge. Der erste liegt drei Stunden nach der Erinnerung (bzw. nach jetzt), nicht in der Nacht.
-   Der zweite ist der nächste feste Zeitpunkt, der mindestens eine Stunde später liegt. */
-function rueckblickStandard(basis){
-  let rb = aufTakt(new Date(basis.getTime() + 3 * 3600000));
-  if (rb.getHours() >= 21) rb = atTime(rb, 1, 12, 0);
-  else if (rb.getHours() < 7) rb = atTime(rb, 0, 12, 0);
-  return rb;
-}
-function rueckblickMin(){
-  return aufTakt(new Date((fest.rem || new Date()).getTime() + 15 * 60000));
-}
-function rueckblickOptionen(){
-  const now = new Date();
-  const basis = fest.rem || now;
-  const erst = rueckblickStandard(basis);
-  const opts = [{ date:erst }];
-  const kandidaten = [atTime(now, 0, 19, 0), atTime(now, 1, 8, 0), atTime(now, 3, 8, 0)];
-  const zweit = kandidaten.find(d => d.getTime() >= erst.getTime() + 60 * 60000);
-  if (zweit) opts.push({ date:zweit });
-  opts.forEach(o => { o.label = zeitLabel(o.date); });
+  const opts = [{ key:'jetzt', label:'Jetzt gleich', date:null }];
+  const heute = [atTime(now, 0, 18, 0), atTime(now, 0, 20, 0)].find(d => d.getTime() - now.getTime() >= 60 * 60000);
+  if (heute) opts.push({ key:'heute', label:zeitLabel(heute), date:heute });
+  else opts.push({ key:'mittag', label:zeitLabel(atTime(now, 1, 12, 0)), date:atTime(now, 1, 12, 0) });
+  opts.push({ key:'morgen', label:zeitLabel(atTime(now, 1, 9, 0)), date:atTime(now, 1, 9, 0) });
   return opts;
+}
+/* Zeitpunkt der Umsetzung: bei "Jetzt gleich" die nächste Viertelstunde */
+function umsetzungZeit(){
+  if (fest.wannArt === 'jetzt') return aufTakt(new Date());
+  return fest.wann;
+}
+/* Feedback zu deiner Heldentat, nach Zeitfenstern (Entscheidung 04.12.2026):
+   Umsetzung bis 11:59 -> 18:00 am selben Tag, 12:00 bis 16:59 -> 19:00 am selben Tag, ab 17:00 -> 9:00 am nächsten Morgen */
+function feedbackZeit(a){
+  if (!a) return null;
+  const m = a.getHours() * 60 + a.getMinutes();
+  if (m < 12 * 60) return atTime(a, 0, 18, 0);
+  if (m < 17 * 60) return atTime(a, 0, 19, 0);
+  return atTime(a, 1, 9, 0);
 }
 
 function renderFestlegen(){
-  const h = state.heldentat;
   stepChrome('festlegen', state.training);
-  fest.zeitOffen = false; fest.wennAuto = '';
+  fest.wennAuto = '';
   wennAusStufe(true);
   $('wenn').placeholder = (state.training && !wennVorschlag()) ? 'Wenn …, dann … (wähle deinen eigenen Auslöser)' : '';
-  fest.remOpts = erinnerungOptionen();
-  fest.rem = fest.remOpts[0].date; fest.remArt = 'chip';
-  fest.rbOpts = rueckblickOptionen(); fest.rb = fest.rbOpts[0].date; fest.rbArt = 'chip';
-  $('remPick').hidden = true; $('rbPick').hidden = true; $('festMsg').hidden = true;
+  fest.wannOpts = wannOptionen();
+  fest.wannArt = 'jetzt'; fest.wann = null;
+  fest.eriOn = true; $('eriOn').checked = true;
+  $('wannPick').hidden = true; $('festMsg').hidden = true;
+  $('festStufenGrp').hidden = true;
   $('festGo').disabled = false;
-  renderFestStufen(); renderRemChips(); renderRbChips(); updateFestGo();
-  /* Nur eine Stufe: Abschnitt entfällt. Zeiten sind vorbelegt und eingeklappt, bis der Nutzer sie ändern will. */
-  $('festStufenGrp').hidden = h.stufen.length <= 1;
-  zeitAuto();
+  renderFestWas();
+  renderWann();
+}
+
+function renderWann(){
+  const box = $('wannChips');
+  box.innerHTML = '';
+  const add = (label, aktiv, onClick) => {
+    const b = el('button', 'tchip' + (aktiv ? ' sel' : ''), label);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', aktiv ? 'true' : 'false');
+    b.addEventListener('click', onClick);
+    box.appendChild(b);
+  };
+  fest.wannOpts.forEach(o => add(o.label, fest.wannArt === o.key, () => {
+    fest.wannArt = o.key; fest.wann = o.date;
+    $('wannPick').hidden = true;
+    renderWann();
+  }));
+  add('Andere Zeit', fest.wannArt === 'own', () => {
+    fest.wannArt = 'own';
+    $('wannPick').hidden = false;
+    fest.wannPicker.show(fest.wann || aufTakt(new Date(Date.now() + 60 * 60000)));
+  });
+  $('eriRow').hidden = fest.wannArt === 'jetzt';
+  const fz = feedbackZeit(umsetzungZeit());
+  const z = $('fbZeile');
+  z.innerHTML = '';
+  if (fz){
+    z.appendChild(document.createTextNode('Feedback zu deiner Heldentat: '));
+    z.appendChild(el('b', null, zeitLabel(fz)));
+    z.appendChild(document.createTextNode('. Wir fragen kurz, wie es gelaufen ist.'));
+  }
+  z.hidden = !fz;
+  updateFestGo();
 }
 
 /* Wenn-Dann-Vorschlag je Stufe, sonst der allgemeine der Quest */
@@ -1812,111 +1954,18 @@ function wennHoehe(){
   requestAnimationFrame(fit);
   setTimeout(fit, 120);
 }
-/* Mini: Zeiten vorbelegt und eingeklappt. Standard und Erweitert brauchen mehr Planung, dort sind sie offen. */
-function zeitAuto(){
-  const st = state.heldentat.stufen[sel5.stufe];
-  zeitEinklappen(!fest.zeitOffen && !!st && st.name === 'Mini');
-}
 
-function zeitEinklappen(zu){
-  const sum = fest.rem ? 'Erinnerung ' + zeitLabel(fest.rem) : 'Keine Erinnerung';
-  $('zeitSum').textContent = sum + '. Rückblick ' + (fest.rb ? zeitLabel(fest.rb) : 'keiner') + '.';
-  $('zeitSumGrp').hidden = !zu;
-  $('zeitBox').style.display = zu ? 'none' : 'flex';
-}
-
-/* Zeigt beim Festlegen den Text der gewählten Stufe, damit Wenn-Dann-Sätze wie "sag diesen Satz" verständlich bleiben */
+/* Zeigt beim Festlegen die gewählte Stufe in einer Zeile, damit Wenn-Dann-Sätze wie "sag diesen Satz" verständlich bleiben.
+   Die Stufe wird hier nicht noch einmal gewählt (Entscheidung 04.12.2026). */
 function renderFestWas(){
   const st = state.heldentat && state.heldentat.stufen[sel5.stufe];
   const t = st ? String(st.was || '').trim() : '';
-  $('festWas').textContent = t;
+  $('festWas').textContent = t ? (state.heldentat.stufen.length > 1 ? st.name + ': ' : '') + t : '';
   $('festWas').hidden = !t;
 }
 
-function renderFestStufen(){
-  renderFestWas();
-  const box = $('festStufen');
-  box.innerHTML = '';
-  state.heldentat.stufen.forEach((s, i) => {
-    const b = el('button', 'segbtn' + (i === sel5.stufe ? ' sel' : ''));
-    b.type = 'button';
-    b.setAttribute('aria-pressed', i === sel5.stufe ? 'true' : 'false');
-    const dots = el('span', 'dots');
-    for (let k = 0; k < 3; k++) dots.appendChild(el('span', 'dot3' + (k <= stufeIndex(s.name) ? ' on' : '')));
-    b.appendChild(dots);
-    b.appendChild(el('span', null, s.name));
-    b.addEventListener('click', () => { sel5.stufe = i; renderFestStufen(); wennAusStufe(false); zeitAuto(); });
-    box.appendChild(b);
-  });
-}
-
-function renderRemChips(){
-  const box = $('remChips');
-  box.innerHTML = '';
-  const add = (label, aktiv, onClick) => {
-    const b = el('button', 'tchip' + (aktiv ? ' sel' : ''), label);
-    b.type = 'button';
-    b.setAttribute('aria-pressed', aktiv ? 'true' : 'false');
-    b.addEventListener('click', onClick);
-    box.appendChild(b);
-  };
-  fest.remOpts.forEach(o => add(o.label, fest.remArt === 'chip' && fest.rem && fest.rem.getTime() === o.date.getTime(), () => {
-    fest.rem = o.date; fest.remArt = 'chip';
-    $('remPick').hidden = true;
-    nachErinnerung();
-  }));
-  add('Andere Zeit', fest.remArt === 'own', () => {
-    fest.remArt = 'own';
-    $('remPick').hidden = false;
-    fest.remPicker.show(fest.rem || aufTakt(new Date(Date.now() + 60 * 60000)));
-  });
-  add('Keine Erinnerung', fest.remArt === 'none', () => {
-    fest.rem = null; fest.remArt = 'none';
-    $('remPick').hidden = true;
-    nachErinnerung();
-  });
-}
-
-/* Nach jeder Änderung der Erinnerung: Vorschläge neu berechnen, damit der Rückblick danach liegt */
-function nachErinnerung(){
-  fest.rbOpts = rueckblickOptionen();
-  if (fest.rbArt === 'chip'){
-    fest.rb = fest.rbOpts[0].date;
-  } else if (fest.rbArt === 'own'){
-    fest.rbPicker.refresh();   // hält die Auswahl, rückt sie aber bei Bedarf nach hinten (mindestens nach der Erinnerung)
-  }
-  renderRemChips(); renderRbChips(); updateFestGo();
-}
-
-function renderRbChips(){
-  const box = $('rbChips');
-  box.innerHTML = '';
-  const add = (label, aktiv, onClick) => {
-    const b = el('button', 'tchip' + (aktiv ? ' sel' : ''), label);
-    b.type = 'button';
-    b.setAttribute('aria-pressed', aktiv ? 'true' : 'false');
-    b.addEventListener('click', onClick);
-    box.appendChild(b);
-  };
-  fest.rbOpts.forEach(o => add(o.label, fest.rbArt === 'chip' && fest.rb && fest.rb.getTime() === o.date.getTime(), () => {
-    fest.rb = o.date; fest.rbArt = 'chip';
-    $('rbPick').hidden = true;
-    renderRbChips(); updateFestGo();
-  }));
-  add('Andere Zeit', fest.rbArt === 'own', () => {
-    fest.rbArt = 'own';
-    $('rbPick').hidden = false;
-    fest.rbPicker.show(fest.rb || fest.rbOpts[0].date);
-  });
-  add('Kein Rückblick', fest.rbArt === 'none', () => {
-    fest.rb = null; fest.rbArt = 'none';
-    $('rbPick').hidden = true;
-    renderRbChips(); updateFestGo();
-  });
-}
-
 function updateFestGo(){
-  const ok = $('wenn').value.trim().length >= 8 && !(fest.remArt === 'own' && !fest.rem) && !(fest.rbArt === 'own' && !fest.rb);
+  const ok = $('wenn').value.trim().length >= 8 && !(fest.wannArt === 'own' && !fest.wann);
   $('festGo').disabled = !ok;
 }
 
@@ -1925,7 +1974,8 @@ function acceptHeldentat(){
   go('festlegen');
 }
 
-/* Speichert die Festlegung über Coach_Schritt5 und zeigt die Bestätigung */
+/* Speichert die Festlegung über Coach_Schritt5 und zeigt die Bestätigung.
+   erinnerung_zeit = Umsetzungszeit (nur mit Erinnerung, nicht bei "Jetzt gleich"), rueckblick_zeit = Feedback nach Zeitfenster. */
 async function sendFestlegen(){
   const wenn = $('wenn').value.trim();
   if (wenn.length < 8) return;
@@ -1936,6 +1986,9 @@ async function sendFestlegen(){
   msg.hidden = false;
 
   const stufe = state.heldentat.stufen[sel5.stufe];
+  const umsetzung = umsetzungZeit();
+  const rem = (fest.wannArt !== 'jetzt' && fest.eriOn) ? umsetzung : null;
+  const rb = feedbackZeit(umsetzung);
   const payload = {
     aktion: 'festlegen',
     token: STEP5_TOKEN,
@@ -1944,8 +1997,8 @@ async function sendFestlegen(){
     stufe: stufe.name,
     wenn_dann: wenn,
     titel: state.heldentat.titel,
-    erinnerung_zeit: fest.rem ? fest.rem.toISOString() : '',
-    rueckblick_zeit: fest.rb ? fest.rb.toISOString() : ''
+    erinnerung_zeit: rem ? rem.toISOString() : '',
+    rueckblick_zeit: rb ? rb.toISOString() : ''
   };
 
   let result;
@@ -1961,16 +2014,16 @@ async function sendFestlegen(){
   }
   msg.hidden = true;
   state.abschluss = 'festgelegt';
-  state.fest = { stufeIdx: sel5.stufe, wenn: wenn, rem: fest.rem, rb: fest.rb };
+  state.fest = { stufeIdx: sel5.stufe, wenn: wenn, rem: rem, rb: rb, jetzt: fest.wannArt === 'jetzt', umsetzung: umsetzung };
   startInfo = { status:'festgelegt', runId:state.runId, titel:state.heldentat.titel, stufe:stufe.name, was:stufe.was, wennDann:wenn,
-                erinnerung:fest.rem, rueckblick:fest.rb, geaendert:new Date(), naechstes:'',
+                erinnerung:rem, rueckblick:rb, geaendert:new Date(), naechstes:'',
                 einstieg: state.training ? 'Trainingsschritt' : '', zielbezug: state.training ? 'ja' : '' };
   renderBestaetigung();
   go('bestaetigung');
 }
 
 function renderBestaetigung(){
-  const f = state.fest, h = state.heldentat, w = state.weg;
+  const f = state.fest, h = state.heldentat;
   const s = h.stufen[f.stufeIdx];
 
   const sum = $('bestSummary');
@@ -2000,10 +2053,10 @@ function renderBestaetigung(){
     r.appendChild(tt);
     box.appendChild(r);
   };
-  if (f.rem) punkt(zeitLabel(f.rem) + ': Erinnerung', kanalText());
-  else punkt('Keine Erinnerung gewählt', 'Du findest deine Heldentat im Coach.');
-  if (f.rb) punkt(zeitLabel(f.rb) + ': kurzer Rückblick', 'Dauert etwa eine Minute.');
-  else punkt('Kein Rückblick geplant', 'Dazu bekommst du keine Nachricht.');
+  if (f.jetzt) punkt('Jetzt: Leg los', 'Du setzt deine Heldentat gleich um.');
+  else if (f.rem) punkt(zeitLabel(f.rem) + ': Erinnerung', kanalText());
+  else punkt(zeitLabel(f.umsetzung) + ': Umsetzung', 'Ohne Erinnerung. Du findest deine Heldentat im Coach.');
+  if (f.rb) punkt(zeitLabel(f.rb) + ': Feedback zu deiner Heldentat', 'Wir fragen kurz, wie es gelaufen ist. Dauert etwa eine halbe Minute.');
   punkt('Bis dahin im Coach sichtbar', 'Deine offene Heldentat steht oben auf dem Start-Screen.');
 }
 
@@ -2023,7 +2076,6 @@ function renderHeuteNicht(){
     { wahl:'heute_keine', titel:'Heute keinen Schritt', sub:'Dein Ziel bleibt bestehen.' }
   ] : [
     { wahl:'kleiner_machen', titel:'Kleiner machen', sub:'Nur die Mini-Stufe: ' + mini.was },
-    { wahl:'anderer_weg', titel:'Anderen Weg wählen', sub:'Zurück zu den drei Wegen.' },
     { wahl:'heute_keine', titel:'Heute keine Heldentat', sub:'Deine Situation bleibt gespeichert.' }
   ];
   karten.forEach(k => {
@@ -3260,7 +3312,7 @@ function renderStart(){
     openRueckblick({ runId:d.runId, userId:state.userId, titel:d.titel, stufe:d.stufe, was:d.was, wennDann:d.wennDann, zielbezug: d.zielbezug === 'ja' }, false);
   };
   const rbBtn = () => {
-    const b = el('button', 'btn', 'Jetzt zurückblicken');
+    const b = el('button', 'btn', 'Feedback geben');
     b.addEventListener('click', startRueckblick);
     return b;
   };
@@ -3335,7 +3387,7 @@ function renderStart(){
       box.appendChild(kachel('MEIN ZIEL', '', 'Dein Ziel wird gerade vorbereitet', 'Dein erster Schritt erscheint gleich hier.', '', null));
     } else if (state.userId && !zielLadeFehler){
       if (ohneAbo()){
-        { const zk2 = kachel('EIN ZIEL SETZEN · IM ABO ENTHALTEN', '', 'Woran willst du länger arbeiten?', 'Mit dem Hero-Paket formulieren wir gemeinsam ein Ziel und üben es in kleinen Schritten.', 'Freischalten', () => preiseOeffnen()); const zb2 = zk2.querySelector('.btn'); if (zb2) mitSchloss(zb2, 'Freischalten'); box.appendChild(zk2); }
+        { const zk2 = kachel('EIN ZIEL SETZEN · IM ABO ENTHALTEN', '', 'Woran willst du länger arbeiten?', 'Mit dem Abo formulieren wir gemeinsam ein Ziel und üben es in kleinen Schritten.', 'Freischalten', () => preiseOeffnen()); const zb2 = zk2.querySelector('.btn'); if (zb2) mitSchloss(zb2, 'Freischalten'); box.appendChild(zk2); }
       } else if (folgeAngebot){
         const fa = folgeAngebot;
         const c = kachel('DEIN NÄCHSTER TEIL', '', fa.teile[0], fa.kurz ? 'Er schließt an dein abgeschlossenes Ziel „' + fa.kurz + '“ an.' : 'Er schließt an dein abgeschlossenes Ziel an.', 'Diesen Teil angehen', () => zielOeffnen({ vorgabe:fa.teile[0], rest:fa.teile.slice(1) }));
@@ -3351,8 +3403,8 @@ function renderStart(){
     { const gt = guthabenText();
       box.appendChild(kachel('EINE SITUATION BESPRECHEN', '#B3382B', 'Was beschäftigt dich gerade?', 'Ein Gespräch, eine Entscheidung, Druck oder etwas Eigenes.' + (gt ? ' ' + gt : ''), 'Situation beschreiben', () => showNewStart())); }
   } else if (kind === 'faellig'){
-    box.appendChild(greet('Dein Rückblick ist dran.'));
-    box.appendChild(heldCard('DEINE HELDENTAT', d.rueckblick ? (sameDay(d.rueckblick, new Date()) ? 'Rückblick war für ' + uhrzeit(d.rueckblick) + ' geplant' : 'Rückblick war geplant: ' + zeitLabel(d.rueckblick)) : ''));
+    box.appendChild(greet('Wie lief deine Heldentat?'));
+    box.appendChild(heldCard('DEINE HELDENTAT', d.rueckblick ? (sameDay(d.rueckblick, new Date()) ? 'Feedback war für ' + uhrzeit(d.rueckblick) + ' geplant' : 'Feedback war geplant: ' + zeitLabel(d.rueckblick)) : ''));
     const rows = el('div', 'btnrow');
     rows.appendChild(rbBtn());
     const later = el('button', 'btn2', 'Später');
@@ -3363,7 +3415,7 @@ function renderStart(){
     box.appendChild(link('Mich beschäftigt noch etwas anderes'));
   } else if (kind === 'laeuft'){
     box.appendChild(greet('Deine Heldentat läuft.'));
-    box.appendChild(heldCard('DEINE OFFENE HELDENTAT', d.rueckblick ? (sameDay(d.rueckblick, new Date()) ? 'Rückblick um ' + uhrzeit(d.rueckblick) : 'Rückblick: ' + zeitLabel(d.rueckblick)) : ''));
+    box.appendChild(heldCard('DEINE OFFENE HELDENTAT', d.rueckblick ? (sameDay(d.rueckblick, new Date()) ? 'Feedback um ' + uhrzeit(d.rueckblick) : 'Feedback: ' + zeitLabel(d.rueckblick)) : ''));
     box.appendChild(rbBtn());
     box.appendChild(el('div', 'spacer'));
     box.appendChild(link('Mich beschäftigt noch etwas anderes'));
